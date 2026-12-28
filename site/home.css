@@ -20,7 +20,7 @@ header {
   z-index: 1;
 }
 .signature { position: absolute; left: calc(var(--inset) - .3px); top: 17.58px }
-.rule { position: absolute; top: 100px; right: 0; left: var(--rule-start, 294px);
+.rule { position: absolute; top: 100px; right: var(--inset); left: var(--rule-start, 294px);
   height: 1px; background: url("assets/rule.svg") center / 100% 100% no-repeat;
   transform-origin: bottom; transform: scaleY(.5) }
 nav { position: absolute; right: var(--inset); top: 38px }
@@ -47,20 +47,19 @@ h1 svg {
   font: 400 var(--size, 24px)/1.208333 "Local SF", -apple-system, BlinkMacSystemFont, sans-serif;
   /* Keep the 24px Figma sample's letterforms when the caption scales. */
   font-optical-sizing: none;
-  font-variation-settings: "wdth" 100, "opsz" 24.5;
+  font-variation-settings: "wdth" 100, "opsz" 25;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  letter-spacing: -.01em;
+  letter-spacing: 0;
   white-space: pre;
   background: white;
-  border-radius: .458333em;
-  padding-inline: var(--pad, 1.604167em);
-  height: 2.375em;
+  border-radius: .25em;
+  padding: .5em 1em;
   display: grid; align-items: center;
   overflow: hidden;
 }
 .sentence { display: flex; align-items: center; width: max-content }
-.slot { display: grid; text-align: center; height: 2.375em; align-items: center }
+.slot { display: grid; text-align: center; height: 1.208333em; align-items: center }
 .slot > span { grid-area: 1/1; width: max-content; justify-self: center }
 .slot { grid-template-columns: minmax(0, 1fr) }
 #measure { position: absolute; visibility: hidden; width: max-content }

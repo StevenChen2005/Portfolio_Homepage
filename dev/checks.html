@@ -60,13 +60,15 @@ async function tests() {
     const nav = rect('nav'), name = rect('.signature'), mark = rect('h1 svg');
     check(nav.left > name.right || nav.top > name.bottom, 'Menu collision at '+w);
     check(nav.bottom < mark.y + mark.width * 263/1440, 'Heading collision at '+w+'x'+h);
+    check(Math.abs(rect('.rule').right - nav.right) < .1, 'Divider end '+w);
     const label = rect('#caption');
     check(mark.left + mark.width * 240 / 1440 >= 0 && mark.left + mark.width * 1193 / 1440 <= w &&
           mark.top + mark.width * 863 / 1440 < h, 'Wordmark crop at '+w+'x'+h);
     if (w === 1440) {
       check(Math.abs(mark.width-1728) < .1, 'Wordmark zoom');
       const css = win.getComputedStyle(doc.querySelector('#caption'));
-      check(css.fontSize === '24px' && css.fontWeight === '400' && css.letterSpacing === '-0.24px','Desktop type');
+      check(css.fontSize === '24px' && css.fontWeight === '400' && (parseFloat(css.letterSpacing) === 0 || css.letterSpacing === 'normal'),'Desktop type');
+      check(css.borderRadius==='6px' && css.padding==='12px 24px','Carousel corners and padding');
       report('First caption text width '+rect('.sentence').width.toFixed(2)+' px. SF Pro '+[...doc.fonts][0].status);
     }
     const startRect = label;
@@ -79,7 +81,7 @@ async function tests() {
           const r = rect('#caption');
           check(Math.abs(r.left + r.right - w) < .04 && Math.abs(r.top - startRect.top) < .02,'Drift at '+w);
           check(r.left > 0, 'Caption overflow at '+w);
-          if(w===1440 && i===0 && !t) check(Math.abs(r.width-399) < .05 && r.height===57 && r.y===497,'Desktop 1');
+          if(w===1440 && i===0 && !t) check(Math.abs(r.width-377) < .5 && Math.abs(r.height-53)<.05 && Math.abs(r.y-499)<.05,'Desktop 1');
           for (const j of [0,1]) {
             const [a,b]=slots.map(s=>s.children[j]);
             check(a.style.opacity===b.style.opacity && a.style.transform===b.style.transform, 'Synchronization');

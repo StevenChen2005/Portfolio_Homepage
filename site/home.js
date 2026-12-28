@@ -94,7 +94,6 @@
     caption.style.setProperty('--offset', (13.5 * markScale) + 'px');
     // Fit the longest sample once. Type size stays constant between sentences.
     scale = Math.min(1, Math.max(short ? .54 : mobile ? .6 : .64, markScale));
-    let padding = w < 700 || short ? 18 : 38.5;
     function width(text) {
       measure.textContent = text;
       return measure.getBoundingClientRect().width;
@@ -103,8 +102,7 @@
       caption.style.setProperty('--size', (scale * 24) + 'px');
       pairs.forEach((pair, i) => { widths[i] = pair.map(width); });
       const fixed = width('I designed ') + width(' for ');
-      if (w >= 700 && !short) padding = Math.max(20, (399 - (fixed + widths[0][0] + widths[0][1]) / scale) / 2);
-      return fixed + 2 * padding * scale +
+      return fixed + 48 * scale +
         Math.max(...widths.map(([a,b]) => a + b));
     }
     const total = measurePairs();
@@ -112,7 +110,6 @@
       scale *= (w - 22) / total;
       measurePairs();
     }
-    caption.style.setProperty('--pad', (padding * scale) + 'px');
     draw(progress ?? 0);
   }
 
