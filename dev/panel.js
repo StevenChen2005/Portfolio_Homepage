@@ -6,7 +6,7 @@ window.setupMotionPanel = app => {
     ['weight','Stickiness',0,100,1,'%'],
     ['bounce','Overshoot',2,22,1,'%'],
     ['fade','Fade length',20,100,1,'%'],
-    ['travel','Vertical travel',24,56,1,' px'],
+    ['travel','Vertical travel',8,56,1,' px'],
     ['resize','Width timing',20,100,1,'%']
   ];
   const root = document.createElement('aside');
@@ -59,10 +59,10 @@ window.setupMotionPanel = app => {
     }
     el('bounce').parentNode.hidden = config.style !== 'spring';
     app.refresh();
-    try { localStorage.setItem('carousel-v1',JSON.stringify(config)); } catch {}
+    try { localStorage.setItem('carousel-v2',JSON.stringify(config)); } catch {}
   }
   try {
-    const saved = JSON.parse(localStorage.getItem('carousel-v1'));
+    const saved = JSON.parse(localStorage.getItem('carousel-v2'));
     if (saved) {
       if (saved.style === 'spring') config.style = 'spring';
       for (const [id,,min,max] of fields) {

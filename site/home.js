@@ -8,8 +8,8 @@
     ['a booking tool', 'small studios']
   ];
   const defaults = Object.freeze({
-    style: 'weighted', duration: 800, hold: 3000, weight: 55, bounce: 8,
-    fade: 65, travel: 34, resize: 60
+    style: 'weighted', duration: 1600, hold: 2500, weight: 79, bounce: 8,
+    fade: 58, travel: 20, resize: 48
   });
   const config = { ...defaults };
   const caption = document.querySelector('#caption');
@@ -51,7 +51,7 @@
     const fade = config.fade / 100;
     const out = 1 - smooth(clamp(y / fade));
     const into = smooth(clamp((y - 1 + fade) / fade));
-    const distance = config.travel * scale;
+    const distance = config.travel;
     const next = (index + 1) % pairs.length;
     // Fade the pair together before either word can run into a fixed word.
     // The slots remain unclipped so the end letters never get sliced off.
@@ -89,7 +89,8 @@
     const ruleStart = small ? w * .04 + (short ? 82 : 128) : 294;
     header.style.setProperty('--rule-start', ruleStart + 'px');
     header.style.setProperty('--nav-scale', Math.min(.8, (w * .92 - (short ? 84 : 0)) / 610));
-    const markScale = mark.getBoundingClientRect().width / 1440;
+    // Anchor the caption to Desktop 1 independently of the artwork's zoom.
+    const markScale = mark.clientWidth / 1440;
     caption.style.setProperty('--offset', (13.5 * markScale) + 'px');
     // Fit the longest sample once. Type size stays constant between sentences.
     scale = Math.min(1, Math.max(short ? .54 : mobile ? .6 : .64, markScale));

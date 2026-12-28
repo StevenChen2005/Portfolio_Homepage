@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Local SF";
-  src: local("SF Pro"), local("SFPro-Regular");
+  src: local("SFPro-Regular"), local("SF Pro Regular"), local("SF Pro");
   font-weight: 400;
 }
 * { box-sizing: border-box }
@@ -35,15 +35,21 @@ li:nth-child(4) { width: 134px; padding-left: 1.54px }
 li:nth-child(5) { width: 82px; padding-left: .86px }
 li:nth-child(5) img { top: .11px }
 main, h1 { position: absolute; inset: 0; margin: 0 }
+main { overflow: clip }
 h1 svg {
   position: absolute; top: 50%; left: 50%;
   width: min(100%, 140.625svh); height: auto;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1.2);
 }
 #caption {
   position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%) translateY(var(--offset));
   font: 400 var(--size, 24px)/1.208333 "Local SF", -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Keep the 24px Figma sample's letterforms when the caption scales. */
+  font-optical-sizing: none;
+  font-variation-settings: "wdth" 100, "opsz" 24.5;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
   letter-spacing: -.01em;
   white-space: pre;
   background: white;
@@ -80,15 +86,15 @@ h1 svg {
   .signature { transform: scale(.68) }
   nav { top: 90px; transform: scale(var(--nav-scale)) }
   .rule { top: 71px }
-  h1 svg { width: min(143vw, 130svh, calc(205svh - 500px)) }
-  main { overflow: clip }
+  /* V15 already fills the available width on a phone. */
+  h1 svg { width: min(143vw, 145svh, calc(205svh - 500px)); transform: translate(-50%, -50%) }
 }
 @media (max-height: 500px) {
   .signature { transform: scale(.45); top: 8px }
   nav { top: 18px; transform: scale(var(--nav-scale)) }
   .rule { top: 46px }
   main { top: 20px }
-  h1 svg { width: min(100%, 120svh) }
+  h1 svg { width: min(120vw, 144svh); transform: translate(-50%, -50%) }
 }
 /* A half-pixel line can disappear when snapped to a single device pixel. */
 @media (resolution < 2dppx) {

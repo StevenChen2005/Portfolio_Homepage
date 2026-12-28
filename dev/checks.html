@@ -43,22 +43,33 @@ async function tests() {
   win.media.matches = false;
   const start = win.performance.now();
   app.play(true);
-  tick(start+2990); tick(start+3090);
-  check(Math.abs(app.state.progress - .1125) < .004, 'Hold overrun');
-  tick(start+22802);
+  const {hold, duration, travel} = app.defaults;
+  check(hold === 2500 && duration === 1600 && travel === 20, 'Selected motion preset');
+  tick(start+hold-10); tick(start+hold+90);
+  check(Math.abs(app.state.progress - 90/duration) < .004, 'Hold overrun');
+  tick(start + app.pairs.length * (hold + duration) + 2);
   check(app.state.index === 0 && app.state.progress === null, 'Loop wrap');
   app.play(false); win.requestAnimationFrame = clock;
   report('PASS frame timing and last-to-first wrap');
   const slots = [...doc.querySelectorAll('.slot')];
   let count=0;
-  for (const [w,h] of [[1440,1024],[1280,800],[1024,768],[951,651],[950,650],[701,600],[700,600],[700,501],[700,500],[390,844],[320,568],[844,390],[568,320]]) {
+  for (const [w,h] of [[1440,1024],[1280,800],[1024,768],[812,818],[951,651],[950,650],[701,600],[700,600],[700,501],[700,500],[390,844],[320,568],[844,390],[568,320]]) {
     frame.width = w; frame.height = h;
     await paint();
     check(doc.documentElement.scrollWidth === w, 'Page overflow at '+w);
     const nav = rect('nav'), name = rect('.signature'), mark = rect('h1 svg');
     check(nav.left > name.right || nav.top > name.bottom, 'Menu collision at '+w);
     check(nav.bottom < mark.y + mark.width * 263/1440, 'Heading collision at '+w+'x'+h);
-    const startRect=rect('#caption');
+    const label = rect('#caption');
+    check(mark.left + mark.width * 240 / 1440 >= 0 && mark.left + mark.width * 1193 / 1440 <= w &&
+          mark.top + mark.width * 863 / 1440 < h, 'Wordmark crop at '+w+'x'+h);
+    if (w === 1440) {
+      check(Math.abs(mark.width-1728) < .1, 'Wordmark zoom');
+      const css = win.getComputedStyle(doc.querySelector('#caption'));
+      check(css.fontSize === '24px' && css.fontWeight === '400' && css.letterSpacing === '-0.24px','Desktop type');
+      report('First caption text width '+rect('.sentence').width.toFixed(2)+' px. SF Pro '+[...doc.fonts][0].status);
+    }
+    const startRect = label;
     for (const style of ['weighted','spring']) {
       app.config.style = style;
       for (let i=0;i<app.pairs.length;i++) {
@@ -72,6 +83,7 @@ async function tests() {
           for (const j of [0,1]) {
             const [a,b]=slots.map(s=>s.children[j]);
             check(a.style.opacity===b.style.opacity && a.style.transform===b.style.transform, 'Synchronization');
+            if (t===0 && j===1) check(Math.abs(a.getBoundingClientRect().top - slots[0].children[0].getBoundingClientRect().top - travel)<.02, 'Travel');
             if (j===t) check(slots.every(s=>s.children[j].getBoundingClientRect().width<=s.getBoundingClientRect().width+.03),'Rest width '+w);
           }
           count++;
