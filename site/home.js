@@ -81,6 +81,24 @@
     draw(0);
   }
 
+  // Fit the entire V15 motion envelope, including the widest tips at each turn.
+  // Read only layout boxes so the previous transform cannot affect the next fit.
+  function fitMark() {
+    const stage = mark.parentElement.getBoundingClientRect();
+    const top = Math.max(...['nav', '.signature', '.rule'].map(selector =>
+      header.querySelector(selector).getBoundingClientRect().bottom));
+    const room = stage.bottom - top;
+    const gap = Math.max(16, room * .06);
+    const margin = Math.min(60, stage.width * (stage.width < 700 ? .023 : .04));
+    // V15 coordinates relative to (720, 512) in its original viewBox.
+    const factor = Math.min((stage.width / 2 - margin) / 480, (room - 2 * gap) / 600);
+    const middle = stage.top + stage.height / 2;
+    const origin = Math.max(top + gap + 249 * factor,
+      Math.min(middle, stage.bottom - gap - 351 * factor));
+    mark.style.setProperty('--lift', (origin - middle) + 'px');
+    mark.style.setProperty('--zoom', factor * 1440 / mark.clientWidth);
+  }
+
   function layout() {
     const w = document.documentElement.clientWidth;
     const short = matchMedia('(max-height:500px)').matches;
@@ -89,6 +107,7 @@
     const ruleStart = small ? w * .04 + (short ? 82 : 128) : 294;
     header.style.setProperty('--rule-start', ruleStart + 'px');
     header.style.setProperty('--nav-scale', Math.min(.8, (w * .92 - (short ? 84 : 0)) / 610));
+    fitMark();
     // Anchor the caption to Desktop 1 independently of the artwork's zoom.
     const markScale = mark.clientWidth / 1440;
     caption.style.setProperty('--offset', (13.5 * markScale) + 'px');

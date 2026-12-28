@@ -53,7 +53,7 @@ async function tests() {
   report('PASS frame timing and last-to-first wrap');
   const slots = [...doc.querySelectorAll('.slot')];
   let count=0;
-  for (const [w,h] of [[1440,1024],[1280,800],[1024,768],[812,818],[951,651],[950,650],[701,600],[700,600],[700,501],[700,500],[390,844],[320,568],[844,390],[568,320]]) {
+  for (const [w,h] of [[1440,1024],[1920,1080],[2560,1080],[1366,768],[1280,800],[820,1180],[768,1024],[412,915],[375,667],[932,430],[667,375],[1024,768],[812,818],[951,651],[950,650],[701,600],[700,600],[700,501],[700,500],[390,844],[320,568],[844,390],[568,320]]) {
     frame.width = w; frame.height = h;
     await paint();
     check(doc.documentElement.scrollWidth === w, 'Page overflow at '+w);
@@ -65,11 +65,19 @@ async function tests() {
     check(mark.left + mark.width * 240 / 1440 >= 0 && mark.left + mark.width * 1193 / 1440 <= w &&
           mark.top + mark.width * 863 / 1440 < h, 'Wordmark crop at '+w+'x'+h);
     if (w === 1440) {
-      check(Math.abs(mark.width-1728) < .1, 'Wordmark zoom');
+      check(mark.width > 1930, 'Wordmark enlargement');
       const css = win.getComputedStyle(doc.querySelector('#caption'));
       check(css.fontSize === '24px' && css.fontWeight === '400' && (parseFloat(css.letterSpacing) === 0 || css.letterSpacing === 'normal'),'Desktop type');
       check(css.borderRadius==='6px' && css.padding==='12px 24px','Carousel corners and padding');
       report('First caption text width '+rect('.sentence').width.toFixed(2)+' px. SF Pro '+[...doc.fonts][0].status);
+    }
+    for (const phase of [0, .25, .5, .75, 1]) {
+      app.seekMark(phase);
+      const ink = rect('h1 g');
+      const top = Math.max(nav.bottom, name.bottom, rect('.rule').bottom);
+      check(ink.left >= 6 && ink.right <= w-6 && ink.top >= top+12 && ink.bottom <= h-12,
+        'Wordmark clearance at '+w+'x'+h+' phase '+phase);
+      check(label.top > ink.top && label.bottom < ink.bottom, 'Caption outside artwork');
     }
     const startRect = label;
     for (const style of ['weighted','spring']) {

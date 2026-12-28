@@ -39,7 +39,7 @@ main { overflow: clip }
 h1 svg {
   position: absolute; top: 50%; left: 50%;
   width: min(100%, 140.625svh); height: auto;
-  transform: translate(-50%, -50%) scale(1.2);
+  transform: translate(-50%, -50%) translateY(var(--lift, 0px)) scale(var(--zoom, 1));
 }
 #caption {
   position: absolute; left: 50%; top: 50%;
@@ -86,14 +86,14 @@ h1 svg {
   nav { top: 90px; transform: scale(var(--nav-scale)) }
   .rule { top: 71px }
   /* V15 already fills the available width on a phone. */
-  h1 svg { width: min(143vw, 145svh, calc(205svh - 500px)); transform: translate(-50%, -50%) }
+  h1 svg { width: min(143vw, 145svh, calc(205svh - 500px)) }
 }
 @media (max-height: 500px) {
   .signature { transform: scale(.45); top: 8px }
   nav { top: 18px; transform: scale(var(--nav-scale)) }
   .rule { top: 46px }
   main { top: 20px }
-  h1 svg { width: min(120vw, 144svh); transform: translate(-50%, -50%) }
+  h1 svg { width: min(120vw, 144svh) }
 }
 /* A half-pixel line can disappear when snapped to a single device pixel. */
 @media (resolution < 2dppx) {
