@@ -65,19 +65,26 @@ async function tests() {
     check(mark.left + mark.width * 240 / 1440 >= 0 && mark.left + mark.width * 1193 / 1440 <= w &&
           mark.top + mark.width * 863 / 1440 < h, 'Wordmark crop at '+w+'x'+h);
     if (w === 1440) {
-      check(mark.width > 1930, 'Wordmark enlargement');
+      check(Math.abs(mark.width - 1850) < 3, 'Desktop wordmark size');
       const css = win.getComputedStyle(doc.querySelector('#caption'));
       check(css.fontSize === '24px' && css.fontWeight === '400' && (parseFloat(css.letterSpacing) === 0 || css.letterSpacing === 'normal'),'Desktop type');
       check(css.borderRadius==='6px' && css.padding==='12px 24px','Carousel corners and padding');
       report('First caption text width '+rect('.sentence').width.toFixed(2)+' px. SF Pro '+[...doc.fonts][0].status);
     }
+    const bounds = [];
     for (const phase of [0, .25, .5, .75, 1]) {
       app.seekMark(phase);
       const ink = rect('h1 g');
+      bounds.push(ink);
       const top = Math.max(nav.bottom, name.bottom, rect('.rule').bottom);
       check(ink.left >= 6 && ink.right <= w-6 && ink.top >= top+12 && ink.bottom <= h-12,
         'Wordmark clearance at '+w+'x'+h+' phase '+phase);
       check(label.top > ink.top && label.bottom < ink.bottom, 'Caption outside artwork');
+    }
+    for (const [a,b] of [['left','right'],['top','bottom']]) {
+      const center = (Math.min(...bounds.map(r=>r[a])) + Math.max(...bounds.map(r=>r[b]))) / 2;
+      const error = Math.abs(center - (label[a]+label[b])/2);
+      check(error < .1, 'Alignment '+a+' at '+w+' error '+error);
     }
     const startRect = label;
     for (const style of ['weighted','spring']) {
@@ -89,7 +96,7 @@ async function tests() {
           const r = rect('#caption');
           check(Math.abs(r.left + r.right - w) < .04 && Math.abs(r.top - startRect.top) < .02,'Drift at '+w);
           check(r.left > 0, 'Caption overflow at '+w);
-          if(w===1440 && i===0 && !t) check(Math.abs(r.width-377) < .5 && Math.abs(r.height-53)<.05 && Math.abs(r.y-499)<.05,'Desktop 1');
+          if(w===1440 && i===0 && !t) check(Math.abs(r.width-377) < .5 && Math.abs(r.height-53)<.05,'Desktop 1');
           for (const j of [0,1]) {
             const [a,b]=slots.map(s=>s.children[j]);
             check(a.style.opacity===b.style.opacity && a.style.transform===b.style.transform, 'Synchronization');

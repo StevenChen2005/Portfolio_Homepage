@@ -96,7 +96,13 @@
     const origin = Math.max(top + gap + 249 * factor,
       Math.min(middle, stage.bottom - gap - 351 * factor));
     mark.style.setProperty('--lift', (origin - middle) + 'px');
-    mark.style.setProperty('--zoom', factor * 1440 / mark.clientWidth);
+    const zoom = .95 * factor * 1440 / mark.clientWidth;
+    mark.style.setProperty('--zoom', zoom);
+    // Center the full V15 ink envelope (241..1191.53, 269..861.84).
+    // A single fixed anchor preserves the pinned rows throughout the morph.
+    const unit = mark.getBoundingClientRect().width / 1440;
+    mark.style.setProperty('--shift', (3.735 * unit) + 'px');
+    caption.style.setProperty('--offset', (origin - middle + 53.42 * unit) + 'px');
   }
 
   function layout() {
@@ -108,9 +114,7 @@
     header.style.setProperty('--rule-start', ruleStart + 'px');
     header.style.setProperty('--nav-scale', Math.min(.8, (w * .92 - (short ? 84 : 0)) / 610));
     fitMark();
-    // Anchor the caption to Desktop 1 independently of the artwork's zoom.
     const markScale = mark.clientWidth / 1440;
-    caption.style.setProperty('--offset', (13.5 * markScale) + 'px');
     // Fit the longest sample once. Type size stays constant between sentences.
     scale = Math.min(1, Math.max(short ? .54 : mobile ? .6 : .64, markScale));
     function width(text) {

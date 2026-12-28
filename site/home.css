@@ -39,7 +39,7 @@ main { overflow: clip }
 h1 svg {
   position: absolute; top: 50%; left: 50%;
   width: min(100%, 140.625svh); height: auto;
-  transform: translate(-50%, -50%) translateY(var(--lift, 0px)) scale(var(--zoom, 1));
+  transform: translate(-50%, -50%) translate(var(--shift, 0px), var(--lift, 0px)) scale(var(--zoom, 1));
 }
 #caption {
   position: absolute; left: 50%; top: 50%;
