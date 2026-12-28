@@ -1,0 +1,96 @@
+@font-face {
+  font-family: "Local SF";
+  src: local("SF Pro"), local("SFPro-Regular");
+  font-weight: 400;
+}
+* { box-sizing: border-box }
+html { background: white; color: black }
+body {
+  margin: 0;
+  height: 100svh;
+  min-height: 310px;
+  position: relative;
+  font: 16px -apple-system, BlinkMacSystemFont, sans-serif;
+}
+header {
+  --inset: 60px;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 106px;
+  z-index: 1;
+}
+.signature { position: absolute; left: calc(var(--inset) - .3px); top: 17.58px }
+.rule { position: absolute; top: 100px; right: 0; left: var(--rule-start, 294px);
+  height: 1px; background: url("assets/rule.svg") center / 100% 100% no-repeat;
+  transform-origin: bottom; transform: scaleY(.5) }
+nav { position: absolute; right: var(--inset); top: 38px }
+ul { margin: 0; padding: 0; list-style: none; display: flex; gap: 36px; height: 36px; align-items: center }
+li { height: 16px }
+li img { display: block; position: relative; top: -.32px }
+li:nth-child(1) { width: 63px; padding-left: .96px }
+li:nth-child(2) { width: 85px; padding-left: 1.54px }
+li:nth-child(2) img { top: .4px }
+li:nth-child(3) { width: 102px; padding-left: .1px }
+li:nth-child(4) { width: 134px; padding-left: 1.54px }
+li:nth-child(5) { width: 82px; padding-left: .86px }
+li:nth-child(5) img { top: .11px }
+main, h1 { position: absolute; inset: 0; margin: 0 }
+h1 svg {
+  position: absolute; top: 50%; left: 50%;
+  width: min(100%, 140.625svh); height: auto;
+  transform: translate(-50%, -50%);
+}
+#caption {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) translateY(var(--offset));
+  font: 400 var(--size, 24px)/1.208333 "Local SF", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -.01em;
+  white-space: pre;
+  background: white;
+  border-radius: .458333em;
+  padding-inline: var(--pad, 1.604167em);
+  height: 2.375em;
+  display: grid; align-items: center;
+  overflow: hidden;
+}
+.sentence { display: flex; align-items: center; width: max-content }
+.slot { display: grid; text-align: center; height: 2.375em; align-items: center }
+.slot > span { grid-area: 1/1; width: max-content; justify-self: center }
+.slot { grid-template-columns: minmax(0, 1fr) }
+#measure { position: absolute; visibility: hidden; width: max-content }
+.accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0 }
+#motion {
+  position: fixed; bottom: 12px; left: 12px;
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: 50%; background: white; color: black; cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+}
+#motion:is(:hover, :focus-visible, .paused), body:has(#caption:hover) #motion { opacity: 1 }
+#motion::before { content: ''; width: 5px; height: 13px; border-inline: 2px solid }
+#motion.paused::before { width: 0; height: 0; border: 7px solid transparent; border-left: 11px solid; margin-left: 9px }
+@media (hover: none) { #motion { opacity: 1 } }
+@media (max-width: 950px), (max-height: 650px) {
+  header { --inset: 4vw; height: 84px }
+  .signature { transform-origin: top left; transform: scale(.74); top: 14px }
+  nav { transform-origin: top right; transform: scale(.8); top: 30px }
+  .rule { top: 76px }
+}
+@media (max-width: 700px) {
+  .signature { transform: scale(.68) }
+  nav { top: 90px; transform: scale(var(--nav-scale)) }
+  .rule { top: 71px }
+  h1 svg { width: min(143vw, 130svh, calc(205svh - 500px)) }
+  main { overflow: clip }
+}
+@media (max-height: 500px) {
+  .signature { transform: scale(.45); top: 8px }
+  nav { top: 18px; transform: scale(var(--nav-scale)) }
+  .rule { top: 46px }
+  main { top: 20px }
+  h1 svg { width: min(100%, 120svh) }
+}
+/* A half-pixel line can disappear when snapped to a single device pixel. */
+@media (resolution < 2dppx) {
+  .rule { transform: none; opacity: .5 }
+}

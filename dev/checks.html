@@ -1,0 +1,86 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Homepage motion checks</title>
+<pre id="results">Running checks
+</pre><iframe style="position:fixed;left:0;top:0;z-index:-1;opacity:.01;border:0"></iframe>
+<script type="module">
+const result = document.querySelector('pre');
+const frame = document.querySelector('iframe');
+const report = text => result.textContent += text + '\n';
+const check = (ok, message) => { if (!ok) throw new Error(message) };
+const paint = () => new Promise(resolve => requestAnimationFrame(()=> requestAnimationFrame(resolve)));
+async function tests() {
+  const html = await (await fetch('/')).text();
+  check(!html.includes('panel.js'), 'Clean page loads controls');
+  const init = () => {
+    const mq = window.matchMedia.bind(window);
+    const media = new EventTarget();
+    media.matches = true;
+    window.matchMedia = q => q.includes('reduced-motion') ? media : mq(q);
+    window.setupMotionPanel = app => { window.demo = app; window.media = media; };
+  };
+  const loaded = new Promise(resolve => frame.onload = resolve);
+  frame.width = 1440; frame.height = 1024;
+  frame.srcdoc = html.replace('<!-- preview -->','<script>('+init+')()<\/script>');
+  await loaded;
+  const win = frame.contentWindow, doc = frame.contentDocument;
+  await doc.fonts.ready;
+  const app = win.demo;
+  const rect = s => doc.querySelector(s).getBoundingClientRect();
+  check(!app.state.playing && !app.state.phase, 'Reduced motion on load');
+  win.media.matches = false;
+  win.media.dispatchEvent(new Event('change'));
+  check(app.state.playing,'Play on preference change');
+  for(let i=0;i<8 && !app.state.phase;i++) await paint();
+  check(app.state.phase > 0,'No playback '+doc.visibilityState+' '+JSON.stringify(app.state));
+  win.media.matches = true;
+  win.media.dispatchEvent(new Event('change'));
+  check(!app.state.playing && !app.state.phase,'Pause on preference change');
+  report('PASS reduced motion, change events and clean page');
+  const clock = win.requestAnimationFrame;
+  let tick;
+  win.requestAnimationFrame = cb => { tick = cb; };
+  win.media.matches = false;
+  const start = win.performance.now();
+  app.play(true);
+  tick(start+2990); tick(start+3090);
+  check(Math.abs(app.state.progress - .1125) < .004, 'Hold overrun');
+  tick(start+22802);
+  check(app.state.index === 0 && app.state.progress === null, 'Loop wrap');
+  app.play(false); win.requestAnimationFrame = clock;
+  report('PASS frame timing and last-to-first wrap');
+  const slots = [...doc.querySelectorAll('.slot')];
+  let count=0;
+  for (const [w,h] of [[1440,1024],[1280,800],[1024,768],[951,651],[950,650],[701,600],[700,600],[700,501],[700,500],[390,844],[320,568],[844,390],[568,320]]) {
+    frame.width = w; frame.height = h;
+    await paint();
+    check(doc.documentElement.scrollWidth === w, 'Page overflow at '+w);
+    const nav = rect('nav'), name = rect('.signature'), mark = rect('h1 svg');
+    check(nav.left > name.right || nav.top > name.bottom, 'Menu collision at '+w);
+    check(nav.bottom < mark.y + mark.width * 263/1440, 'Heading collision at '+w+'x'+h);
+    const startRect=rect('#caption');
+    for (const style of ['weighted','spring']) {
+      app.config.style = style;
+      for (let i=0;i<app.pairs.length;i++) {
+        app.setPair(i);
+        for(const t of [0,.25,.5,.76,1]) {
+          app.seek(t);
+          const r = rect('#caption');
+          check(Math.abs(r.left + r.right - w) < .04 && Math.abs(r.top - startRect.top) < .02,'Drift at '+w);
+          check(r.left > 0, 'Caption overflow at '+w);
+          if(w===1440 && i===0 && !t) check(Math.abs(r.width-399) < .05 && r.height===57 && r.y===497,'Desktop 1');
+          for (const j of [0,1]) {
+            const [a,b]=slots.map(s=>s.children[j]);
+            check(a.style.opacity===b.style.opacity && a.style.transform===b.style.transform, 'Synchronization');
+            if (j===t) check(slots.every(s=>s.children[j].getBoundingClientRect().width<=s.getBoundingClientRect().width+.03),'Rest width '+w);
+          }
+          count++;
+        }
+      }
+    }
+    report('PASS '+w+' × '+h);
+  }
+  report(count+' geometry samples passed');
+}
+tests().catch(e=>report('FAIL '+e.message));
+</script>
